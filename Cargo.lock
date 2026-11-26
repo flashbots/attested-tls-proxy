@@ -269,10 +269,13 @@ version = "0.0.1"
 dependencies = [
  "attestation",
  "bytes",
+ "ed25519-dalek",
  "futures-util",
+ "hex",
  "http-body-util",
  "hyper",
  "hyper-util",
+ "libc",
  "parity-scale-codec",
  "rcgen",
  "serde_json",
