@@ -204,7 +204,7 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 [[package]]
 name = "attest-measure"
 version = "0.0.1"
-source = "git+https://www.github.com/easy-tee/attest.git?rev=908547e79786ced75bcfe1d6551b418a8430f913#908547e79786ced75bcfe1d6551b418a8430f913"
+source = "git+https://github.com/easy-tee/attest.git?rev=908547e79786ced75bcfe1d6551b418a8430f913#908547e79786ced75bcfe1d6551b418a8430f913"
 dependencies = [
  "attest-types",
  "authenticode",
@@ -229,7 +229,7 @@ dependencies = [
 [[package]]
 name = "attest-types"
 version = "0.0.1"
-source = "git+https://www.github.com/easy-tee/attest.git?rev=908547e79786ced75bcfe1d6551b418a8430f913#908547e79786ced75bcfe1d6551b418a8430f913"
+source = "git+https://github.com/easy-tee/attest.git?rev=908547e79786ced75bcfe1d6551b418a8430f913#908547e79786ced75bcfe1d6551b418a8430f913"
 dependencies = [
  "parity-scale-codec",
  "serde",
@@ -240,7 +240,7 @@ dependencies = [
 [[package]]
 name = "attestation"
 version = "0.0.1"
-source = "git+https://github.com/flashbots/attested-tls?rev=851f5ccf0b5057eb2b947f25dc8a286599adca8b#851f5ccf0b5057eb2b947f25dc8a286599adca8b"
+source = "git+https://github.com/flashbots/attested-tls?rev=2e1a9f1323ee1200f169c2f5f01335d62e5c967c#2e1a9f1323ee1200f169c2f5f01335d62e5c967c"
 dependencies = [
  "anyhow",
  "attest-measure",
@@ -2340,7 +2340,7 @@ dependencies = [
 [[package]]
 name = "mock-tdx"
 version = "0.0.1"
-source = "git+https://github.com/flashbots/attested-tls?rev=851f5ccf0b5057eb2b947f25dc8a286599adca8b#851f5ccf0b5057eb2b947f25dc8a286599adca8b"
+source = "git+https://github.com/flashbots/attested-tls?rev=2e1a9f1323ee1200f169c2f5f01335d62e5c967c#2e1a9f1323ee1200f169c2f5f01335d62e5c967c"
 dependencies = [
  "axum",
  "dcap-qvl",
@@ -2582,7 +2582,7 @@ dependencies = [
 [[package]]
 name = "pccs"
 version = "0.0.1"
-source = "git+https://github.com/flashbots/attested-tls?rev=851f5ccf0b5057eb2b947f25dc8a286599adca8b#851f5ccf0b5057eb2b947f25dc8a286599adca8b"
+source = "git+https://github.com/flashbots/attested-tls?rev=2e1a9f1323ee1200f169c2f5f01335d62e5c967c#2e1a9f1323ee1200f169c2f5f01335d62e5c967c"
 dependencies = [
  "anyhow",
  "dcap-qvl",

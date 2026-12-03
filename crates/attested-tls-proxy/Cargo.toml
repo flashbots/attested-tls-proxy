@@ -35,7 +35,7 @@ tracing-subscriber.workspace = true
 axum = "0.8.8"
 tower-http = { version = "0.6.7", features = ["fs"] }
 pin-project-lite = "0.2.16"
-pccs = { git = "https://github.com/flashbots/attested-tls", rev = "851f5ccf0b5057eb2b947f25dc8a286599adca8b" }
+pccs = { git = "https://github.com/flashbots/attested-tls", rev = "2e1a9f1323ee1200f169c2f5f01335d62e5c967c" }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
