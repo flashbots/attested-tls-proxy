@@ -92,10 +92,7 @@ async fn invalid_http_targets_fail_at_construction() {
     for custom_tls in [false, true] {
         let identity = generate_self_signed_cert("127.0.0.1".parse().unwrap()).unwrap();
         let result = if custom_tls {
-            let config = tokio_rustls::rustls::ServerConfig::builder()
-                .with_no_client_auth()
-                .with_single_cert(identity.cert_chain.clone(), identity.key)
-                .unwrap();
+            let config = attested_tls::tls::server_config(&identity, false).unwrap();
             ProxyServer::new_with_tls_config(
                 identity.cert_chain,
                 config,

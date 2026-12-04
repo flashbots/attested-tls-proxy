@@ -184,7 +184,9 @@ These limits also apply to library callers: `ProxyClient::new*` defaults to a 60
 
 A proxy-client will immediately attempt to connect to the given proxy-server.
 
-Proxy-client to proxy-server connections use TLS 1.3.
+Proxy-client to proxy-server connections require TLS 1.3 with the hybrid
+`X25519MLKEM768` key exchange. Peers that offer only classical key exchange
+groups fail the handshake.
 
 The protocol name `flashbots-ratls/1` must be given in the TLS configuration for ALPN protocol negotiation during the TLS handshake. Future versions of this protocol will use incrementing version numbers, eg: `flashbots-ratls/2`.
 
@@ -361,13 +363,15 @@ configure local attestation and remote verification policies for your platform.
    docker compose up --build
    ```
 
-3. **Test the proxy:**
+3. **Test the proxy:** The direct TLS check requires OpenSSL 3.5 or later with
+   support for `X25519MLKEM768`.
    ```bash
    # Test via proxy-client (HTTP)
    curl http://localhost:8080
    # Should return the nginx welcome page
 
    # Test TLS directly to proxy-server
-   openssl s_client -connect localhost:8443 -CAfile certs/ca.crt -servername proxy-server
-   # Should show "Verify return code: 0 (ok)"
+   openssl s_client -connect localhost:8443 -CAfile certs/ca.crt \
+     -servername proxy-server -verify_return_error -tls1_3 -groups X25519MLKEM768
+   # Confirm the handshake completes and certificate verification succeeds.
    ```
