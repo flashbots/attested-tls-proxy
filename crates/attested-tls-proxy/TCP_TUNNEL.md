@@ -138,7 +138,8 @@ connections, not quote-generation work that outlives a setup timeout.
 and `serve_until`. `TunnelOptions` contains setup timeout, connection count, and
 shutdown grace. The custom constructors accept Rustls configurations alongside
 attestation generators/verifiers and matching certificate chains. They replace
-ALPN with the tunnel protocol. Initialize a Rustls crypto provider before use.
+ALPN with the tunnel protocol. Build custom configurations with
+`attested_tls::tls::post_quantum_provider()` to require `X25519MLKEM768`.
 
 ```rust,no_run
 use attested_tls::attestation::{AttestationGenerator, AttestationVerifier};

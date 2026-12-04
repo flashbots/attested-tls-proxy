@@ -8,7 +8,10 @@ A normal TLS 1.3 handshake takes place, followed by an attestation exchange sent
 
 This means normal CA-signed TLS certificates can be used, and there is nothing special about the TLS implementation, or any special handshake message extensions or certificate extensions.
 
-The only special TLS configuration is that the protocol name is specified in ALPN protocol negotiation.
+The TLS configuration requires the hybrid `X25519MLKEM768` key exchange as its
+only group and specifies the protocol name in ALPN. Use
+`attested_tls::tls::post_quantum_provider()` to construct a custom rustls
+client or server configuration for this protocol.
 
 It uses session binding through exported key material from the TLS session. This means the attestation is guaranteed to be fresh, and is authenticated with ephemeral secrets unique to the session. 
 

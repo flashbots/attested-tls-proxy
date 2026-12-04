@@ -31,13 +31,14 @@ pub struct SkipServerVerification {
 
 impl SkipServerVerification {
     pub fn new() -> Result<Arc<Self>, AttestedTlsError> {
-        Ok(Arc::new(Self {
-            supported_algs: Arc::new(
-                CryptoProvider::get_default().ok_or(AttestedTlsError::NoCryptoProvider)?,
-            )
-            .clone()
-            .signature_verification_algorithms,
-        }))
+        let provider = CryptoProvider::get_default().ok_or(AttestedTlsError::NoCryptoProvider)?;
+        Ok(Self::with_provider(provider))
+    }
+
+    pub(crate) fn with_provider(provider: &CryptoProvider) -> Arc<Self> {
+        Arc::new(Self {
+            supported_algs: provider.signature_verification_algorithms,
+        })
     }
 }
 
@@ -69,17 +70,7 @@ impl rustls::client::danger::ServerCertVerifier for SkipServerVerification {
         cert: &CertificateDer<'_>,
         dss: &rustls::DigitallySignedStruct,
     ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
-        let provider = rustls::crypto::CryptoProvider::get_default()
-            .ok_or_else(|| rustls::Error::General("No crypto provider installed".into()))?;
-
-        rustls::crypto::verify_tls12_signature(
-            message,
-            cert,
-            dss,
-            &provider.signature_verification_algorithms,
-        )?;
-
-        Ok(rustls::client::danger::HandshakeSignatureValid::assertion())
+        rustls::crypto::verify_tls12_signature(message, cert, dss, &self.supported_algs)
     }
 
     fn verify_tls13_signature(
@@ -88,17 +79,7 @@ impl rustls::client::danger::ServerCertVerifier for SkipServerVerification {
         cert: &CertificateDer<'_>,
         dss: &rustls::DigitallySignedStruct,
     ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
-        let provider = rustls::crypto::CryptoProvider::get_default()
-            .ok_or_else(|| rustls::Error::General("No crypto provider installed".into()))?;
-
-        rustls::crypto::verify_tls13_signature(
-            message,
-            cert,
-            dss,
-            &provider.signature_verification_algorithms,
-        )?;
-
-        Ok(rustls::client::danger::HandshakeSignatureValid::assertion())
+        rustls::crypto::verify_tls13_signature(message, cert, dss, &self.supported_algs)
     }
 
     fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
@@ -252,13 +233,7 @@ mod tests {
         // Inner TLS setup
         let cert_and_key = generate_self_signed_cert("127.0.0.1".parse().unwrap()).unwrap();
 
-        let server_config = rustls::ServerConfig::builder()
-            .with_no_client_auth()
-            .with_single_cert(
-                cert_and_key.cert_chain.clone().to_vec(),
-                cert_and_key.key.clone_key(),
-            )
-            .unwrap();
+        let server_config = crate::tls::server_config(&cert_and_key, false).unwrap();
 
         let server = AttestedTlsServer::new_with_tls_config(
             cert_and_key.cert_chain,

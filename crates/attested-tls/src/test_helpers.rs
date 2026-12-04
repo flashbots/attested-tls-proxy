@@ -1,7 +1,7 @@
 //! Helper functions used in tests
 use std::{net::IpAddr, sync::Arc};
 use tokio_rustls::rustls::{
-    ClientConfig, RootCertStore, ServerConfig,
+    self, ClientConfig, RootCertStore, ServerConfig,
     pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer},
     server::{WebPkiClientVerifier, danger::ClientCertVerifier},
 };
@@ -43,19 +43,25 @@ pub fn generate_tls_config(
         .map(|p| p.to_vec())
         .collect();
 
-    let mut server_config = ServerConfig::builder()
-        .with_no_client_auth()
-        .with_single_cert(certificate_chain.clone(), key)
-        .expect("Failed to create rustls server config");
+    let mut server_config =
+        ServerConfig::builder_with_provider(crate::tls::post_quantum_provider())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(certificate_chain.clone(), key)
+            .expect("Failed to create rustls server config");
 
     server_config.alpn_protocols = supported_protocols.clone();
 
     let mut root_store = RootCertStore::empty();
     root_store.add(certificate_chain[0].clone()).unwrap();
 
-    let mut client_config = ClientConfig::builder()
-        .with_root_certificates(root_store)
-        .with_no_client_auth();
+    let mut client_config =
+        ClientConfig::builder_with_provider(crate::tls::post_quantum_provider())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_root_certificates(root_store)
+            .with_no_client_auth();
 
     client_config.alpn_protocols = supported_protocols;
 
@@ -77,34 +83,46 @@ pub fn generate_tls_config_with_client_auth(
     let (alice_client_verifier, alice_root_store) =
         client_verifier_from_remote_cert(bob_certificate_chain[0].clone());
 
-    let mut alice_server_config = ServerConfig::builder()
-        .with_client_cert_verifier(alice_client_verifier)
-        .with_single_cert(alice_certificate_chain.clone(), alice_key.clone_key())
-        .expect("Failed to create rustls server config");
+    let mut alice_server_config =
+        ServerConfig::builder_with_provider(crate::tls::post_quantum_provider())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_client_cert_verifier(alice_client_verifier)
+            .with_single_cert(alice_certificate_chain.clone(), alice_key.clone_key())
+            .expect("Failed to create rustls server config");
 
     alice_server_config.alpn_protocols = supported_protocols.clone();
 
-    let mut alice_client_config = ClientConfig::builder()
-        .with_root_certificates(alice_root_store)
-        .with_client_auth_cert(alice_certificate_chain.clone(), alice_key)
-        .unwrap();
+    let mut alice_client_config =
+        ClientConfig::builder_with_provider(crate::tls::post_quantum_provider())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_root_certificates(alice_root_store)
+            .with_client_auth_cert(alice_certificate_chain.clone(), alice_key)
+            .unwrap();
 
     alice_client_config.alpn_protocols = supported_protocols.clone();
 
     let (bob_client_verifier, bob_root_store) =
         client_verifier_from_remote_cert(alice_certificate_chain[0].clone());
 
-    let mut bob_server_config = ServerConfig::builder()
-        .with_client_cert_verifier(bob_client_verifier)
-        .with_single_cert(bob_certificate_chain.clone(), bob_key.clone_key())
-        .expect("Failed to create rustls server config");
+    let mut bob_server_config =
+        ServerConfig::builder_with_provider(crate::tls::post_quantum_provider())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_client_cert_verifier(bob_client_verifier)
+            .with_single_cert(bob_certificate_chain.clone(), bob_key.clone_key())
+            .expect("Failed to create rustls server config");
 
     bob_server_config.alpn_protocols = supported_protocols.clone();
 
-    let mut bob_client_config = ClientConfig::builder()
-        .with_root_certificates(bob_root_store)
-        .with_client_auth_cert(bob_certificate_chain, bob_key)
-        .unwrap();
+    let mut bob_client_config =
+        ClientConfig::builder_with_provider(crate::tls::post_quantum_provider())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_root_certificates(bob_root_store)
+            .with_client_auth_cert(bob_certificate_chain, bob_key)
+            .unwrap();
 
     bob_client_config.alpn_protocols = supported_protocols;
     (
