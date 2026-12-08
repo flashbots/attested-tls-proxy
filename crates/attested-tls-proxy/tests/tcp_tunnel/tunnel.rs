@@ -422,15 +422,16 @@ async fn self_signed_mode_preserves_client_identity_and_mutual_attestation() {
         let client_identity = generate_self_signed_cert("127.0.0.1".parse().unwrap()).unwrap();
         let mut roots = RootCertStore::empty();
         roots.add(client_identity.cert_chain[0].clone()).unwrap();
-        let config =
-            rustls::ServerConfig::builder_with_protocol_versions(&[&rustls::version::TLS13])
-                .with_client_cert_verifier(
-                    WebPkiClientVerifier::builder(Arc::new(roots))
-                        .build()
-                        .unwrap(),
-                )
-                .with_single_cert(server_identity.cert_chain.clone(), server_identity.key)
-                .unwrap();
+        let config = rustls::ServerConfig::builder_with_provider(tls::post_quantum_provider())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_client_cert_verifier(
+                WebPkiClientVerifier::builder(Arc::new(roots))
+                    .build()
+                    .unwrap(),
+            )
+            .with_single_cert(server_identity.cert_chain.clone(), server_identity.key)
+            .unwrap();
         let target = listener().await;
         let server = Running::server(
             TunnelServer::new_with_tls_config(

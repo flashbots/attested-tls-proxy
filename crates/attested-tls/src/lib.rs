@@ -93,15 +93,15 @@ impl AttestedTlsServer {
         )
     }
 
-    /// Start with preconfigured TLS
-    ///
-    /// This allows dangerous configuration
+    /// Start with preconfigured TLS using only the X25519MLKEM768 key exchange group.
+    /// Use [`tls::post_quantum_provider`] when building the TLS configuration.
     pub fn new_with_tls_config(
         cert_chain: Vec<CertificateDer<'static>>,
         mut server_config: ServerConfig,
         attestation_generator: AttestationGenerator,
         attestation_verifier: AttestationVerifier,
     ) -> Result<Self, AttestedTlsError> {
+        tls::require_post_quantum_provider(server_config.crypto_provider())?;
         #[cfg(feature = "mock")]
         tracing::warn!("AttestedTlsServer instantiated in MOCK mode - do NOT use in production");
         // Ensure protocol version compatibility
@@ -254,15 +254,15 @@ impl AttestedTlsClient {
         )
     }
 
-    /// Create a new proxy client with given TLS configuration
-    ///
-    /// This allows dangerous configuration but is used in tests
+    /// Start with preconfigured TLS using only the X25519MLKEM768 key exchange group.
+    /// Use [`tls::post_quantum_provider`] when building the TLS configuration.
     pub fn new_with_tls_config(
         mut client_config: ClientConfig,
         attestation_generator: AttestationGenerator,
         attestation_verifier: AttestationVerifier,
         cert_chain: Option<Vec<CertificateDer<'static>>>,
     ) -> Result<Self, AttestedTlsError> {
+        tls::require_post_quantum_provider(client_config.crypto_provider())?;
         #[cfg(feature = "mock")]
         tracing::warn!("AttestedTlsClient instantiated in MOCK mode - do NOT use in production");
         if client_config.client_auth_cert_resolver.has_certs() && cert_chain.is_none() {
@@ -497,6 +497,8 @@ pub enum AttestedTlsError {
     NoCryptoProvider,
     #[error("Only TLS 1.3 is supported")]
     NotTls13,
+    #[error("Attested TLS requires X25519MLKEM768 as the only key exchange group")]
+    PostQuantumKeyExchangeRequired,
     #[error("Attestation length {length} exceeds maximum {max}")]
     AttestationTooLarge { length: usize, max: usize },
     #[error("Blocking task failed: {0}")]
