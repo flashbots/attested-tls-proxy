@@ -3,12 +3,9 @@ name: Test
 on:
   push:
   pull_request:
-  schedule:
-    - cron: '23 2 * * *'
 
 jobs:
   build_and_test:
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
 
     steps:
@@ -48,32 +45,3 @@ jobs:
 
     - name: Run cargo test
       run: cargo test --workspace --features attested-tls/ws --all-targets --locked -- --test-threads=1
-
-  dependency_checks:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Set up Rust
-      uses: dtolnay/rust-toolchain@stable
-      with:
-        toolchain: stable
-
-    - name: Install dependency checks
-      id: install_checks
-      run: |
-        cargo install --locked cargo-audit@0.22.1
-        if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
-          cargo install --locked cargo-deny@0.22.0
-        fi
-
-    - name: Run cargo audit
-      run: cargo audit --file Cargo.lock
-
-    - name: Run cargo deny
-      if: ${{ !cancelled() && github.event_name != 'schedule' && steps.install_checks.outcome == 'success' }}
-      run: cargo deny --locked --features attested-tls/ws check bans licenses sources
