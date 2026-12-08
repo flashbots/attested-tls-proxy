@@ -30,6 +30,7 @@ use std::{
     time::{Duration, SystemTime},
 };
 use thiserror::Error;
+use time::{OffsetDateTime, format_description::FormatItem, macros::format_description};
 use tokio::io;
 use tokio::net::{TcpListener, TcpStream, ToSocketAddrs};
 use tokio::sync::{Semaphore, mpsc, oneshot};
@@ -66,6 +67,10 @@ const CONNECTION_SETUP_TIMEOUT: Duration = Duration::from_secs(60);
 const KEEP_ALIVE_INTERVAL: u64 = 30;
 const KEEP_ALIVE_TIMEOUT: u64 = 10;
 
+const IMF_FIXDATE: &[FormatItem<'static>] = format_description!(
+    "[weekday repr:short], [day] [month repr:short] [year] [hour]:[minute]:[second] GMT"
+);
+
 /// Adds HTTP 1 and 2 to the list of allowed protocols
 fn ensure_proxy_alpn_protocols(alpn_protocols: &mut Vec<Vec<u8>>) {
     for protocol in [ALPN_H2, ALPN_HTTP11] {
@@ -84,8 +89,9 @@ fn with_date<B>(mut response: Response<B>, now: impl FnOnce() -> SystemTime) -> 
         .headers_mut()
         .entry(::http::header::DATE)
         .or_insert_with(|| {
-            let utc = chrono::DateTime::<chrono::Utc>::from(now());
-            let date = utc.format("%a, %d %b %Y %T GMT").to_string();
+            let date = OffsetDateTime::from(now())
+                .format(IMF_FIXDATE)
+                .expect("UTC date contains all IMF-fixdate components");
             HeaderValue::try_from(date).expect("IMF-fixdate contains only header-safe ASCII")
         });
     response

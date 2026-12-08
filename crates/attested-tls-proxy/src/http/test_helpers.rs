@@ -172,13 +172,13 @@ pub fn init_tracing() {
 
 /// Check that the response date falls within the request at HTTP's one-second resolution.
 pub(crate) fn assert_current_date(headers: &::http::HeaderMap, started: SystemTime) {
-    let finished = chrono::DateTime::<chrono::Utc>::from(SystemTime::now()).timestamp();
-    let started = chrono::DateTime::<chrono::Utc>::from(started).timestamp();
+    let finished = time::OffsetDateTime::from(SystemTime::now()).unix_timestamp();
+    let started = time::OffsetDateTime::from(started).unix_timestamp();
     let value = headers[::http::header::DATE].to_str().unwrap();
-    let date = chrono::NaiveDateTime::parse_from_str(value, "%a, %d %b %Y %T GMT")
+    let date = time::PrimitiveDateTime::parse(value, super::IMF_FIXDATE)
         .unwrap()
-        .and_utc()
-        .timestamp();
+        .assume_utc()
+        .unix_timestamp();
     assert!(
         (started..=finished).contains(&date),
         "Date {value} is outside the request interval ({started}..={finished} Unix seconds)"
