@@ -23,6 +23,7 @@ unknown-registry = "deny"
 unknown-git = "deny"
 allow-git = [
     "https://github.com/Dstack-TEE/dstack.git",
+    "https://github.com/Phala-Network/dcap-qvl.git",
     "https://github.com/easy-tee/attest.git",
     "https://github.com/flashbots/attested-tls",
 ]

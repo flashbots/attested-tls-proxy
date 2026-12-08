@@ -1,7 +1,10 @@
 use anyhow::anyhow;
 use attested_tls::TlsCertAndKey;
-use std::{fs::File, net::IpAddr, path::PathBuf};
-use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer};
+use std::{io, net::IpAddr, path::PathBuf};
+use tokio_rustls::rustls::pki_types::{
+    CertificateDer, PrivateKeyDer,
+    pem::{Error as PemError, PemObject},
+};
 
 pub(super) fn load_tls_cert_and_key_server(
     cert_chain: Option<PathBuf>,
@@ -33,15 +36,26 @@ pub(super) fn load_tls_cert_and_key(
 }
 
 /// load certificates from a PEM-encoded file
-pub(super) fn load_certs_pem(path: PathBuf) -> std::io::Result<Vec<CertificateDer<'static>>> {
-    rustls_pemfile::certs(&mut std::io::BufReader::new(File::open(path)?))
-        .collect::<Result<Vec<_>, _>>()
+pub(super) fn load_certs_pem(path: PathBuf) -> io::Result<Vec<CertificateDer<'static>>> {
+    CertificateDer::pem_file_iter(path)
+        .map_err(pem_io_error)?
+        .map(|cert| cert.map_err(pem_io_error))
+        .collect()
 }
 
 /// load TLS private key from a PEM-encoded file
 pub(super) fn load_private_key_pem(path: PathBuf) -> anyhow::Result<PrivateKeyDer<'static>> {
-    rustls_pemfile::private_key(&mut std::io::BufReader::new(File::open(path)?))?
-        .ok_or_else(|| anyhow!("No private key found in PEM"))
+    match PrivateKeyDer::from_pem_file(path) {
+        Err(PemError::NoItemsFound) => Err(anyhow!("No private key found in PEM")),
+        result => Ok(result.map_err(pem_io_error)?),
+    }
+}
+
+fn pem_io_error(error: PemError) -> io::Error {
+    match error {
+        PemError::Io(error) => error,
+        error => io::Error::new(io::ErrorKind::InvalidData, error),
+    }
 }
 
 /// Given a certificate chain, convert it to a PEM encoded string
