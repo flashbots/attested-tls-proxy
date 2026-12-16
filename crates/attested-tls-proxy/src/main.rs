@@ -4,7 +4,7 @@ use anyhow::anyhow;
 use clap::Parser;
 use cli::Cli;
 use std::time::Duration;
-use tracing::level_filters::LevelFilter;
+use tracing_subscriber::EnvFilter;
 
 fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
@@ -23,22 +23,33 @@ fn main() -> anyhow::Result<()> {
     result
 }
 
-fn init_logging(cli: &Cli) {
+fn log_filter(debug: bool) -> EnvFilter {
     let crate_name = env!("CARGO_CRATE_NAME");
-    let level = if cli.log_debug { "debug" } else { "info" };
-    let filter = format!("{crate_name}={level},attested_tls={level}");
+    let level = if debug { "debug" } else { "info" };
+    EnvFilter::new(format!("warn,{crate_name}={level},attested_tls={level}"))
+}
 
-    let env_filter = tracing_subscriber::EnvFilter::builder()
-        .with_default_directive(LevelFilter::WARN.into()) // global default
-        .parse_lossy(filter);
-
+fn init_logging(cli: &Cli) {
     let subscriber = tracing_subscriber::fmt::Subscriber::builder()
-        .with_env_filter(env_filter)
+        .with_env_filter(log_filter(cli.log_debug))
         .with_writer(std::io::stderr);
 
     if cli.log_json {
         subscriber.json().init();
     } else {
         subscriber.pretty().init();
+    }
+}
+
+#[test]
+fn attestation_warnings_are_enabled() {
+    for debug in [false, true] {
+        let subscriber = tracing_subscriber::fmt()
+            .with_env_filter(log_filter(debug))
+            .finish();
+        tracing::subscriber::with_default(subscriber, || {
+            assert!(tracing::enabled!(target: "attestation::measurements", tracing::Level::WARN));
+            assert!(!tracing::enabled!(target: "attestation::measurements", tracing::Level::INFO));
+        });
     }
 }
