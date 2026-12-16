@@ -26,7 +26,9 @@ fn main() -> anyhow::Result<()> {
 fn log_filter(debug: bool) -> EnvFilter {
     let crate_name = env!("CARGO_CRATE_NAME");
     let level = if debug { "debug" } else { "info" };
-    EnvFilter::new(format!("warn,{crate_name}={level},attested_tls={level}"))
+    EnvFilter::new(format!(
+        "{crate_name}={level},attested_tls={level},attestation=warn,pccs=warn"
+    ))
 }
 
 fn init_logging(cli: &Cli) {
@@ -42,7 +44,7 @@ fn init_logging(cli: &Cli) {
 }
 
 #[test]
-fn attestation_warnings_are_enabled() {
+fn dependency_warnings_are_limited_to_attestation_and_pccs() {
     for debug in [false, true] {
         let subscriber = tracing_subscriber::fmt()
             .with_env_filter(log_filter(debug))
@@ -50,6 +52,9 @@ fn attestation_warnings_are_enabled() {
         tracing::subscriber::with_default(subscriber, || {
             assert!(tracing::enabled!(target: "attestation::measurements", tracing::Level::WARN));
             assert!(!tracing::enabled!(target: "attestation::measurements", tracing::Level::INFO));
+            assert!(tracing::enabled!(target: "pccs", tracing::Level::WARN));
+            assert!(!tracing::enabled!(target: "pccs", tracing::Level::INFO));
+            assert!(!tracing::enabled!(target: "hyper::client", tracing::Level::WARN));
         });
     }
 }
