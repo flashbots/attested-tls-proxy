@@ -103,7 +103,11 @@ mod tests {
                     .to_string();
                 assert!(error.contains("No supported attestation platform detected"));
                 assert!(error.contains(&format!("{option} none")));
-                for platform in [AttestationType::DcapTdx, AttestationType::GcpTdx] {
+                for platform in [
+                    AttestationType::DcapTdx,
+                    AttestationType::GcpTdx,
+                    AttestationType::SevSnp,
+                ] {
                     validate_platform(platform, requested, option).unwrap();
                 }
             }
@@ -169,6 +173,7 @@ mod tests {
         let cases = [
             (None, AttestationType::GcpTdx),
             (Some("auto"), AttestationType::DcapTdx),
+            (None, AttestationType::SevSnp),
         ];
         let provider = std::thread::spawn(move || {
             for (_, actual_type) in cases {
