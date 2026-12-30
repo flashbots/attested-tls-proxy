@@ -45,7 +45,8 @@ Details and examples of the measurements file format are [in the `attestation` c
 
 Provide exactly one of `--measurements-file` and `--allowed-remote-attestation-type`.
 The latter accepts `dcap-tdx` or `tdx` for both generic DCAP and GCP TDX,
-`gcp-tdx` for GCP TDX only, or `none` to explicitly allow an unattested peer.
+`gcp-tdx` for GCP TDX only, `sev-snp` for AMD SEV-SNP on self-hosted QEMU, or
+`none` to explicitly allow an unattested peer.
 
 As an alternative to specifying measurement values, OS image hashes can be specified. See [portable measurement policies](https://github.com/flashbots/attested-tls/tree/main/crates/attestation#portable-measurement-policies) for details.
 
@@ -68,6 +69,13 @@ Header value:
 }
 ```
 
+For `sev-snp`:
+```json
+{
+  "launch_digest": "48 byte launch digest encoded as hex"
+}
+```
+
 Header name: `X-Flashbots-Attestation-Type`
 
 Header value: an attestation type given as a string as described below.
@@ -81,6 +89,7 @@ The HTTP headers and measurements file use the following attestation types. The
 - `none` - No attestation provided
 - `gcp-tdx` - DCAP TDX on Google Cloud Platform
 - `dcap-tdx` - DCAP TDX (platform not specified)
+- `sev-snp` - AMD SEV-SNP on self-hosted QEMU
 
 The HTTP and TCP tunnel client/server commands default to `auto` when the local
 attestation type is omitted. Without a provider, startup fails if no supported

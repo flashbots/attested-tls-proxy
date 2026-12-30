@@ -1,0 +1,7 @@
+[advisories]
+ignore = [
+    # Timing leaks of secret keys. The sev crate only verifies signatures with
+    # these crates, so there is no secret.
+    "RUSTSEC-2023-0071", # rsa 0.9
+    "RUSTSEC-2026-0387", # crypto-bigint 0.5
+]

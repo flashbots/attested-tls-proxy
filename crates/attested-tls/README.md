@@ -36,7 +36,7 @@ Immediately after the TLS handshake, an attestation exchange is made. The server
 
 Attestation exchange messages are formatted as follows:
 - A 4 byte length prefix - a big endian encoded unsigned 32 bit integer
-- A SCALE (Simple Concatenated Aggregate Little-Endian) encoded [`AttestationExchangeMessage`](https://github.com/flashbots/attested-tls/blob/851f5ccf0b5057eb2b947f25dc8a286599adca8b/crates/attestation/src/lib.rs#L59). Its optional `attestation_evidence` contains a DCAP quote and platform metadata for `dcap-tdx` or `gcp-tdx`. An absent value represents `none`.
+- A SCALE (Simple Concatenated Aggregate Little-Endian) encoded [`AttestationExchangeMessage`](https://github.com/flashbots/attested-tls/blob/851f5ccf0b5057eb2b947f25dc8a286599adca8b/crates/attestation/src/lib.rs#L59). Its optional `attestation_evidence` contains a DCAP quote and platform metadata for `dcap-tdx` or `gcp-tdx`, or an SEV-SNP report for `sev-snp`. An absent value represents `none`.
 
 SCALE is used by parity/substrate and was chosen because it is simple and actually matches the formatting used in TDX quotes. So it was already used as a dependency (via the [`dcap-qvl`](https://docs.rs/dcap-qvl) crate).
 
@@ -48,9 +48,9 @@ The first 32 bytes are the SHA256 hash of the encoded public key from the TLS le
 
 The remaining 32 bytes are exported key material ([RFC5705](https://www.rfc-editor.org/rfc/rfc5705)) from the TLS session. This must have the exporter label `EXPORTER-Channel-Binding` and no context data.
 
-In the case of attestation types `dcap-tdx` and `gcp-tdx`, a standard DCAP attestation is generated using the `configfs-tsm` Linux filesystem interface. This means that this binary must be run with access to `/sys/kernel/config/tsm/report`, which on many systems requires elevated privileges.
+In the case of attestation types `dcap-tdx` and `gcp-tdx`, a standard DCAP attestation is generated using the `configfs-tsm` Linux filesystem interface. The `sev-snp` type uses the same interface to get a report from the SEV firmware. This means that this binary must be run with access to `/sys/kernel/config/tsm/report`, which on many systems requires elevated privileges.
 
-When verifying DCAP attestations, the Intel PCS is used to retrieve collateral unless a PCCS url is provided via a command line argument. If expired TCB collateral is provided, the quote will fail to verify.
+When verifying DCAP attestations, the Intel PCS is used to retrieve collateral unless a PCCS url is provided via a command line argument. If expired TCB collateral is provided, the quote will fail to verify. For SEV-SNP reports, the certificate of the chip and the revocation list come from AMD (`kdsintf.amd.com`).
 
 ### Accepted Measurement Policies
 
